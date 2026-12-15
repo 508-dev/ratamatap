@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -50,6 +51,7 @@ class PracticeScreenshotTest {
         view: PracticeView = PracticeView.FALLING_NOTES,
         trainer: Boolean = false,
         progress: String? = null,
+        onBack: () -> Unit = {},
     ) {
         compose.setContent {
             var settings by remember { mutableStateOf(LessonPreferences(trainer = trainer)) }
@@ -72,7 +74,7 @@ class PracticeScreenshotTest {
                     },
                     onView = { selected = it },
                     onPlayStop = {},
-                    onBack = {},
+                    onBack = onBack,
                     progress = progress,
                     tempoStepped = progress != null,
                 )
@@ -113,6 +115,13 @@ class PracticeScreenshotTest {
         compose.onNodeWithContentDescription("Score my playing").performScrollTo().performClick()
         assertEquals(false, scoring)
         compose.onRoot().captureRoboImage("src/testDebug/screenshots/practice-scoring.png")
+    }
+
+    @Test fun accessibleBackButtonNavigatesBack() {
+        var returned = false
+        screen(onBack = { returned = true })
+        compose.onNodeWithContentDescription("Back").assertHasClickAction().performClick()
+        assertEquals(true, returned)
     }
 
     @Test fun portrait() {

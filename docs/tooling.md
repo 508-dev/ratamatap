@@ -50,8 +50,10 @@ launch it if needed. See [development](development.md).
 
 ## Checks and dependency constraints
 
-`scripts/check-all.sh` runs `./gradlew check assembleDebug`; CI additionally
-checks derived version files. `ktlintCheck`, `testDebugUnitTest` and `lintDebug`
+`scripts/check-all.sh` runs `scripts/lint.sh`, then `./gradlew check assembleDebug`;
+CI additionally checks derived version files. `scripts/lint.sh` rejects
+`TextButton` calls under `app/src/main` before running ktlint and Android lint
+(DECISIONS.md, "Interactive Text Is A Button"). `ktlintCheck`, `testDebugUnitTest` and `lintDebug`
 can run individually without an emulator.
 
 All shipped dependencies, transitively, must be free software: AndroidX or

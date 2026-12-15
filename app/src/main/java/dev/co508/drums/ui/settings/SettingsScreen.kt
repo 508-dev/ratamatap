@@ -14,7 +14,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,7 +75,10 @@ internal fun SettingsContent(
                     Text(if (step > 0) "+5 ms" else "−5 ms")
                 }
             }
-            TextButton(onClick = { onChange(value.copy(visualOffsetMillis = 0)) }, enabled = enabled) { Text("Reset") }
+            OutlinedButton(
+                onClick = { onChange(value.copy(visualOffsetMillis = 0)) },
+                enabled = enabled,
+            ) { Text("Reset") }
         }
         Text("Hit timing", style = MaterialTheme.typography.titleMedium)
         Text("Measure your phone's delay per output, so scored hits line up with what you hear.")
@@ -99,7 +101,7 @@ internal fun SettingsContent(
                 "Fast passages narrow the windows so neighbouring notes never share one.",
             style = MaterialTheme.typography.bodySmall,
         )
-        TextButton(onClick = onAbout) { Text("About") }
+        OutlinedButton(onClick = onAbout) { Text("About") }
     }
 }
 
@@ -141,7 +143,7 @@ internal fun AboutContent(
         Text("An offline snare-rudiment practice app. No analytics, ads or network permission.")
         Text("App code: GPL-3.0-only. Built-in lessons: CC BY-SA 4.0.")
         Text("Source: https://github.com/508-dev/ratamatap")
-        TextButton(onClick = onLicenses) { Text("Licenses and credits") }
+        OutlinedButton(onClick = onLicenses) { Text("Licenses and credits") }
     }
 }
 

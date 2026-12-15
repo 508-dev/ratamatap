@@ -1,12 +1,17 @@
 package dev.co508.drums.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -72,15 +77,18 @@ class LibraryScreenshotTest {
                         )
                 }) { lesson, back ->
                     Text("Practice: ${lesson.manifest.title}")
-                    TextButton(onClick = back) { Text("Return to library") }
+                    OutlinedButton(onClick = back) { Text("Return to library") }
                 }
             }
         }
         compose.onRoot().captureRoboImage("src/testDebug/screenshots/library-packs.png")
+        assertNavigationButton("Rudiments")
         compose.onNodeWithText("Rudiments").performClick()
+        assertNavigationButton("Timing basics")
         compose.onNodeWithText("Timing basics").assertIsDisplayed()
         compose.onRoot().captureRoboImage("src/testDebug/screenshots/library-families.png")
         compose.onNodeWithText("Timing basics").performClick()
+        assertNavigationButton("Quarter Notes")
         compose.onNodeWithText("Level 1 · Last tempo: 97 BPM").assertIsDisplayed()
         compose.onNodeWithContentDescription("Favorite Quarter Notes").performClick().assertIsOn()
         compose.onNodeWithText("Quarter Notes").assertIsDisplayed()
@@ -111,5 +119,12 @@ class LibraryScreenshotTest {
         compose.onNodeWithText("Rolls").assertIsDisplayed()
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("Rudiments").assertIsDisplayed()
+    }
+
+    private fun assertNavigationButton(text: String) {
+        compose
+            .onNodeWithText(text)
+            .assertHasClickAction()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
     }
 }
