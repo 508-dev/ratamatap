@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/508-dev/ratamatap/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+
+### Features
+
+* expand About with 508.dev, links and monetization plans ([#96](https://github.com/508-dev/ratamatap/issues/96)) ([4c645cf](https://github.com/508-dev/ratamatap/commit/4c645cffa8f123f4fb0efa27957e5e9234ae2376))
+
+
+### Bug Fixes
+
+* keep the practice screen still when the headphones note appears ([#95](https://github.com/508-dev/ratamatap/issues/95)) ([3789abd](https://github.com/508-dev/ratamatap/commit/3789abdffb211756bc8057ba656e487a074d3378))
+* use outlined buttons instead of text buttons ([#93](https://github.com/508-dev/ratamatap/issues/93)) ([d5adcc4](https://github.com/508-dev/ratamatap/commit/d5adcc420658ca6537727da2dee66c4c04fc115b))
+
 ## [0.2.0](https://github.com/508-dev/ratamatap/compare/v0.1.0...v0.2.0) (2026-12-15)
 
 
