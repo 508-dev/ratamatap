@@ -750,13 +750,16 @@ and notes share one clock ("One Audio Clock").
 Hits are found in the time domain, in Kotlin, without ML or spectral
 transforms. The steps:
 
-- **Band.** A 24 dB/octave high-pass at **2 kHz**. A stick on a pad is a
-  broadband click; rumble, voices, a drum's ring and its slowly beating low
-  partials all live lower. In tests, 500 Hz let a ringing snare's beating
-  re-trigger; 1.5 kHz and 2 kHz both worked. 2 kHz also leaves room for
-  speaker mode (#32) to pitch the click below the band.
-- **Trigger.** A 0.5 ms power envelope must clear the noise floor by 12 dB
-  (and −70 dBFS). It must also have risen 6 dB above the loudest moment of a
+- **Band.** A 24 dB/octave high-pass at **2 kHz**. A real pad is *not* a
+  broadband click: its energy is mostly at 50–500 Hz, and above 2 kHz its hits
+  are about 25 dB weaker ("Pad Recordings Retuned The Detector"). The band is
+  kept anyway, because that is where the attack is sharpest and the room is
+  quietest. On the real takes, 1 kHz and lower doubled the false positives or
+  worse (the pad's low modes beat and re-trigger), and 2 kHz leaves room for
+  speaker mode (#32) to pitch the click below it.
+- **Trigger.** A 0.5 ms power envelope must clear the adaptive noise floor by
+  12 dB. The absolute floor of −70 dBFS was dropped (−120 remains, as a guard
+  only). It must also have risen **8 dB** (it was 6) above the loudest moment of a
   3 ms window ending 2 ms earlier. A tail only falls, so it can't trigger, while
   a stroke 25 ms after an accent (32nds at 300 BPM) or a flam's main note
   12 ms after its grace still can. The window, not a single point, keeps a
@@ -775,15 +778,73 @@ transforms. The steps:
   5 ms envelope in each 20 ms block. It drops at once. After a 300 ms warm-up it
   rises at most 2 dB a second, and not at all within 250 ms of a hit, so
   continuous playing or a ringing drum can't drag it up into the hits.
+  Digital silence (exact zeros, as a capture starts) is not a floor: the
+  detector arms only after two blocks of real input.
+- **Body check.** An onset is reported only if a 300–1500 Hz band (two
+  sections each way) also rises, from the loudest moment 2–6 ms before it to
+  the peak in the 4 ms after: by 6 dB, or by only 1 dB within 300 ms of the
+  last reported onset, while the band may still ring from it. A stick on a pad
+  or drum always sets its body ringing, while room ticks, electrical whine
+  and a stick's tip clicking are high-frequency only. Speaker mode turns it
+  off, because its click sits in that band, and uses a 10 dB rise instead.
 - **Relative gate.** Onsets more than 30 dB below the loudest recent hit
   (forgotten at 3 dB a second) are dropped. A quiet ASUS in an empty room
   heard about 5 tonal bursts a second at −53 to −68 dBFS; a ghost note is
   about 15 dB under an accent. A dropped onset doesn't hold off a real hit
   just after it.
 
-All of this is tuned on synthetic signals (`docs/hit-detection.md`). The
-numbers are starting points: the maintainer's pad recordings, committed as
-fixtures, confirm or change them.
+This was first tuned on synthetic signals, then retuned on the maintainer's
+real pad recordings (next entry). Both kinds of test pin it.
+
+### Pad Recordings Retuned The Detector
+
+The maintainer recorded seven takes on a practice pad with the Sony (#28),
+and reference onsets were made for them offline, independently of the
+detector (`app/src/test/resources/hits/pad-2026-12-15-sony/README.md`). The
+detector #28 shipped found only **266 of 395** strokes (67%): every soft,
+ghost and dull stroke was missing. The cause was a wrong assumption baked into
+the synthetic pad model. Real pad hits put their energy at 50–500 Hz, are
+about 25 dB weaker above the 2 kHz detection band, and alternate hands can
+differ a lot there. In the band, soft strokes peaked at −80 to −90 dBFS over a
+−97 floor, under the −70 dBFS absolute minimum.
+
+The changes, each kept only if the synthetic tests still passed:
+
+- **No absolute minimum** (−70 dBFS → a −120 guard). Recall went from 266 to
+  384, but false positives from 4 to 25: room ticks, a clatter's tail and
+  noise just after a stroke.
+- **Digital silence is not a noise floor.** Every capture starts with about
+  100 ms of zeros, so the floor read −140 dB and the room switching on
+  counted as a hit. That was a false hit at every Listen, 6 of the 25.
+- **A rise of 8 dB** instead of 6. Stick impacts rise sharply, noise and
+  tails less so. 9 or 10 dB cut more false positives but lost strokes.
+- **The body check** (above) removed the rest of the false positives, the room
+  take's included. Its first form, a 100–700 Hz band with a fixed 5 dB rise,
+  was perfect on the real takes (383 found, 0 false). But it failed three
+  synthetic stress tests: −10 dBFS rumble in that band, a long-ringing snare
+  whose ring hides a soft stroke's rise, and ghost notes 25 ms after accents.
+  A higher, steeper band and a relaxed threshold while playing pass them all.
+- **Not kept:** lowering the high-pass (more false positives); exempting
+  onsets close in level to the playing from the body check (false positives
+  sit within 10–18 dB of the strokes); steeper body filters (they blur timing
+  in fast passages).
+
+Result on the takes: **378 of 395 strokes** (96%), **1 false positive** (the
+stick-tip tick 8 ms before a stroke) and none in 20 s of room. Timing against
+the references averages +0.02 to +0.16 ms per take, with a spread of 0.03 to
+0.5 ms, so pad strokes are timed at their true start, as sharp clicks are. Of
+the 17 misses:
+
+- 3 are strokes in a capture's first ~200 ms, before a floor exists
+- 2 are soft strokes 50 ms after a loud one, inside its ring
+- the rest are faint strokes: dull strokes, small drag bounces and a soft
+  final flam
+
+Speaker mode's detector, which lacks the body check, would have found only 130
+of the strokes with the old minimum. It now finds 373, with 6 false positives.
+
+The tests pin these numbers per take (`PadTakesTest`), so a change that hurts
+real playing fails there, not on a pad weeks later.
 
 ### Calibration Per Output Route
 

@@ -60,7 +60,16 @@ class SpeakerMode(
          * 24 dB/octave high-pass leaves too much of it: twice as steep, plus
          * wide notches.
          */
-        val DETECTOR = OnsetDetector.Config(highPassSections = 4, notchHz = NOTCHES, notchQ = 2.0)
+        val DETECTOR =
+            OnsetDetector.Config(
+                highPassSections = 4,
+                notchHz = NOTCHES,
+                notchQ = 2.0,
+                // The body check listens at 300–1500 Hz, where this click is: off. The click guard
+                // stands in, and a steeper rise test keeps room ticks out (docs/hit-detection.md).
+                bodyRiseDb = null,
+                riseDb = 10.0,
+            )
 
         /** True when scoring on [route] runs in speaker mode. */
         fun appliesTo(route: OutputRoute?): Boolean = route?.kind == OutputRoute.Kind.SPEAKER

@@ -198,7 +198,8 @@ class OnsetDetectorTest {
         // Only bursts before the first hit, when there's nothing to compare with, come through.
         val beforeFirst = onsets.count { it.first < expected.first() - rate * 0.001 }
         assertTight(matchAll(expected, onsets.drop(beforeFirst)))
-        assertTrue(detector.quietOnsetCount > 10)
+        // Dropped as too quiet for the playing, or for having no body (a whine burst has none).
+        assertTrue(detector.quietOnsetCount + detector.bodilessOnsetCount > 10)
     }
 
     @Test
