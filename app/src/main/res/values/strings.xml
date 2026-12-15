@@ -2,4 +2,19 @@
     <string name="app_name">Ratamatap</string>
     <string name="loading">Loading lessons…</string>
     <string name="pack_failed">The built-in lessons couldn\'t be loaded.</string>
+
+    <string name="about_version">Version %1$s</string>
+    <string name="about_app_title">About this app</string>
+    <string name="about_app_body">Ratamatap is an offline app for practicing snare-drum rudiments. Follow built-in lessons with animated notation and drum playback, adjust the tempo, and use optional microphone scoring to check your timing. Microphone audio is processed on your phone; it is not recorded or sent anywhere. There are no analytics or ads. The app currently requests no network permission.</string>
+    <string name="about_508_title">About 508.dev</string>
+    <string name="about_508_body">508.dev is a software engineering co-op with members in the USA, Taiwan, Japan, and Ethiopia. A co-op is a company that\'s owned by its workers, rather than shareholders or founders. 508.dev is available for consulting on interesting, ethical projects. If you\'re interested in discussing, or in joining, please visit our website, linked below.</string>
+    <string name="about_link_repo">Source code</string>
+    <string name="about_link_repo_url">https://github.com/508-dev/ratamatap</string>
+    <string name="about_link_508">508.dev</string>
+    <string name="about_link_508_url">https://508.dev</string>
+    <string name="about_monetization_title">Monetization</string>
+    <string name="about_monetization_body">508.dev will never sell your data or use it to advertise to you. Ratamatap may later offer optional paid lesson packs, including packs made by drum teachers through a future marketplace. These plans are still to be designed; pricing, timing and details are not decided. The built-in lessons are licensed under CC BY-SA 4.0 and will stay free. The app is free software (GPL-3.0-only), so anyone can modify the source code and build their own copy.</string>
+    <string name="about_licenses_title">Licenses and credits</string>
+    <string name="about_licenses_summary">Licenses for the app, libraries, sounds, fonts and built-in lessons</string>
+    <string name="about_license_line">Ratamatap is free software released under the GNU General Public License v3 (GPL-3.0-only). Built-in lessons are licensed under CC BY-SA 4.0.</string>
 </resources>

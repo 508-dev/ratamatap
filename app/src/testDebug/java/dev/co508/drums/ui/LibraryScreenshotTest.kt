@@ -105,7 +105,7 @@ class LibraryScreenshotTest {
             ).assertIsDisplayed()
         compose.onNodeWithText("About").performScrollTo().performClick()
         compose.onNodeWithText("Version unknown").assertIsDisplayed()
-        compose.onNodeWithText("Licenses and credits").performClick()
+        compose.onNodeWithText("Licenses and credits").performScrollTo().performClick()
         compose.onNodeWithText("Bravura 1.482").assertIsDisplayed()
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("Version unknown").assertIsDisplayed()

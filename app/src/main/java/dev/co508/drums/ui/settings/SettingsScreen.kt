@@ -129,24 +129,6 @@ private fun SettingVolume(
     Slider(value, onChange, enabled = enabled, modifier = Modifier.semantics { contentDescription = label })
 }
 
-@Composable
-internal fun AboutContent(
-    version: String,
-    onLicenses: () -> Unit,
-) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Ratamatap", style = MaterialTheme.typography.headlineMedium)
-        Text("Version $version")
-        Text("An offline snare-rudiment practice app. No analytics, ads or network permission.")
-        Text("App code: GPL-3.0-only. Built-in lessons: CC BY-SA 4.0.")
-        Text("Source: https://github.com/508-dev/ratamatap")
-        OutlinedButton(onClick = onLicenses) { Text("Licenses and credits") }
-    }
-}
-
 internal val Strictness.label: String
     get() =
         when (this) {
