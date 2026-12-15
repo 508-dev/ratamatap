@@ -45,8 +45,8 @@ jobs:
       - name: Check derived version files
         run: ./scripts/sync-version.sh --check
 
-      - name: ktlint
-        run: ./gradlew ktlintCheck
+      - name: UI action guard, ktlint and Android lint
+        run: ./scripts/lint.sh
 
       - name: Unit tests and screenshot checks
         # Roborazzi compares screenshots with the references in app/src/testDebug/screenshots.
@@ -59,9 +59,6 @@ jobs:
           name: roborazzi-diffs
           path: app/build/outputs/roborazzi/
           if-no-files-found: ignore
-
-      - name: Android lint
-        run: ./gradlew lintDebug
 
       - name: Assemble debug APK
         run: ./gradlew assembleDebug

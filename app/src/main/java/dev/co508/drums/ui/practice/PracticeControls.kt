@@ -11,7 +11,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,7 +68,7 @@ internal fun PracticeControls(
         modifier = Modifier.semantics { contentDescription = "Tempo" },
     )
     var expanded by rememberSaveable { mutableStateOf(false) }
-    TextButton(
+    OutlinedButton(
         onClick = { expanded = !expanded },
     ) { Text(if (expanded) "Hide practice options" else "Practice options") }
     if (!expanded) return

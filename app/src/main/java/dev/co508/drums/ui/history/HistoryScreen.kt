@@ -7,8 +7,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -93,7 +93,7 @@ internal fun HistoryContent(
             item {
                 Column(Modifier.padding(16.dp)) {
                     Text(error, color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = onRetry) { Text("Retry history") }
+                    OutlinedButton(onClick = onRetry) { Text("Retry history") }
                 }
             }
         }
