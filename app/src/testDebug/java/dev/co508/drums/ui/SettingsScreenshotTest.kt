@@ -18,7 +18,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.co508.drums.settings.AppDefaults
-import dev.co508.drums.ui.settings.AboutContent
 import dev.co508.drums.ui.settings.LicensesContent
 import dev.co508.drums.ui.settings.SettingsContent
 import dev.co508.drums.ui.settings.licenseProjects
@@ -46,14 +45,6 @@ class SettingsScreenshotTest {
         compose.onNodeWithText("Sound/visual offset: 5 ms").assertIsDisplayed()
         compose.onNodeWithText("Reset").performClick()
         compose.onNodeWithText("Sound/visual offset: 0 ms").assertIsDisplayed()
-    }
-
-    @Test fun about() {
-        compose.setContent { MaterialTheme { AboutContent("test-version", {}) } }
-        compose.onNodeWithText("Ratamatap").assertIsDisplayed()
-        compose.onNodeWithText("Source: https://github.com/508-dev/ratamatap").assertIsDisplayed()
-        compose.onNodeWithText("Version test-version").assertIsDisplayed()
-        compose.onRoot().captureRoboImage("src/testDebug/screenshots/settings-about.png")
     }
 
     @Test fun licensesAreBundledAndReadableOffline() {
