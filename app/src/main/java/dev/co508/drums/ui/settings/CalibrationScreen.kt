@@ -19,7 +19,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -217,7 +216,11 @@ internal fun CalibrationContent(
                 "With headphones on and the phone near your pad: after a bar of count-in, " +
                     "hit the pad on each of 16 clicks, as you would when playing. About 15 seconds.",
             )
-            Button(onClick = { onStart(CalibrationMethod.TAP_ALONG) }) { Text("Start tap-along") }
+            if (route != null && route.kind != OutputRoute.Kind.SPEAKER) {
+                Button(onClick = { onStart(CalibrationMethod.TAP_ALONG) }) { Text("Start tap-along") }
+            } else {
+                OutlinedButton(onClick = { onStart(CalibrationMethod.TAP_ALONG) }) { Text("Start tap-along") }
+            }
         }
 
         resultText(state)?.let { (text, isError) ->
@@ -233,7 +236,7 @@ internal fun CalibrationContent(
             for ((key, value) in saved.entries.sortedBy { it.value.routeLabel }) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${value.routeLabel}: ${describe(value)}", Modifier.weight(1f))
-                    TextButton(onClick = { onForget(key) }) { Text("Forget") }
+                    OutlinedButton(onClick = { onForget(key) }) { Text("Forget") }
                 }
             }
         }

@@ -1,7 +1,6 @@
 package dev.co508.drums.ui.library
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,14 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,9 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.co508.drums.history.HistoryData
@@ -161,7 +158,7 @@ internal fun LibraryNavigation(
         )
         if (route.destination != null) {
             message?.let { Text(it, Modifier.padding(horizontal = 16.dp)) }
-            onRetry?.let { TextButton(onClick = it) { Text("Retry") } }
+            onRetry?.let { OutlinedButton(onClick = it) { Text("Retry") } }
             when (route.destination) {
                 LibraryDestination.SETTINGS ->
                     SettingsContent(
@@ -186,7 +183,7 @@ internal fun LibraryNavigation(
         message?.let {
             Row(Modifier.padding(horizontal = 16.dp)) {
                 Text(it, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                onRetry?.let { retry -> TextButton(onClick = retry) { Text("Retry") } }
+                onRetry?.let { retry -> OutlinedButton(onClick = retry) { Text("Retry") } }
             }
         }
         Box(Modifier.weight(1f)) {
@@ -230,13 +227,16 @@ private fun NavigationRow(
     subtitle: String,
     onOpen: () -> Unit,
 ) {
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(subtitle) },
-        trailingContent = { Icon(LibraryIcons.Next, contentDescription = null) },
-        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen),
-    )
-    HorizontalDivider()
+    OutlinedButton(
+        onClick = onOpen,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium)
+        }
+        Icon(LibraryIcons.Next, contentDescription = null)
+    }
 }
 
 @Composable
@@ -249,21 +249,22 @@ private fun LessonRow(
 ) {
     val favorite = preferences.isFavorite(lesson)
     val lastTempo = preferences.lessons[lesson.preferenceKey]?.normalized()?.tempo
-    ListItem(
-        headlineContent = { Text(lesson.manifest.title, style = MaterialTheme.typography.titleMedium) },
-        supportingContent = {
-            val last = if (!preferencesReady) "…" else lastTempo?.let { "$it BPM" } ?: "—"
-            Text("Level ${lesson.manifest.level} · Last tempo: $last")
-        },
-        trailingContent = {
-            IconToggleButton(checked = favorite, onCheckedChange = { onFavorite(lesson) }, enabled = preferencesReady) {
-                Icon(
-                    if (favorite) LibraryIcons.Star else LibraryIcons.StarOutline,
-                    contentDescription = "Favorite ${lesson.manifest.title}",
-                )
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(onClick = onOpen, modifier = Modifier.weight(1f)) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
+                Text(lesson.manifest.title, style = MaterialTheme.typography.titleMedium)
+                val last = if (!preferencesReady) "…" else lastTempo?.let { "$it BPM" } ?: "—"
+                Text("Level ${lesson.manifest.level} · Last tempo: $last", style = MaterialTheme.typography.bodyMedium)
             }
-        },
-        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen),
-    )
-    HorizontalDivider()
+        }
+        IconToggleButton(checked = favorite, onCheckedChange = { onFavorite(lesson) }, enabled = preferencesReady) {
+            Icon(
+                if (favorite) LibraryIcons.Star else LibraryIcons.StarOutline,
+                contentDescription = "Favorite ${lesson.manifest.title}",
+            )
+        }
+    }
 }

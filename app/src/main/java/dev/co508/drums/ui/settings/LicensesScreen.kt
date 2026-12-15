@@ -8,8 +8,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -104,7 +104,7 @@ internal fun LicensesContent() {
                 Text(project.credit)
                 Text(project.license, style = MaterialTheme.typography.labelLarge)
                 SelectionContainer { Text(project.source, style = MaterialTheme.typography.bodySmall) }
-                TextButton(onClick = { expanded = if (expanded == project.title) null else project.title }) {
+                OutlinedButton(onClick = { expanded = if (expanded == project.title) null else project.title }) {
                     Text(if (expanded == project.title) "Hide license" else "Read ${project.license}")
                 }
                 if (expanded == project.title) {

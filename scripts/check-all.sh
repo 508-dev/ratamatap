@@ -3,5 +3,6 @@
 # No emulator required.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+./scripts/lint.sh
 # Screenshots are compared with the committed references (Roborazzi).
 ./gradlew check assembleDebug -Proborazzi.test.verify=true

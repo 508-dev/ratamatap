@@ -171,6 +171,16 @@ Favorites are stored separately from playback preferences in the same
 DataStore, so concurrent favorite and tempo saves cannot overwrite each other.
 A lesson without saved playback preferences shows “Last tempo: —”.
 
+### Interactive Text Is A Button
+
+Text actions must look like buttons, not links. The maintainer finds Material's
+text buttons ambiguous: if text is interactable, it should at least be
+underlined, but preferably have a button outline. Use `OutlinedButton` by
+default for secondary actions, including dialog actions and library navigation;
+reserve filled `Button` for a screen or dialog's single primary action. Real URL
+links may instead be underlined. `scripts/lint.sh` rejects `TextButton` calls in
+the shipped source so the link-like style does not creep back in.
+
 ### Content: The 40 Standard Rudiments, In Our Own Words
 
 The built-in content is the 40 standard rudiments (the PAS International Drum
