@@ -14,7 +14,7 @@
       }
     },
     "address": "https://508-dev.github.io/ratamatap/fdroid/repo",
-    "timestamp": 1795174545000,
+    "timestamp": 1797345082000,
     "categories": {
       "Multimedia": {
         "name": {
@@ -32,7 +32,7 @@
         ],
         "changelog": "https://github.com/508-dev/ratamatap/releases",
         "issueTracker": "https://github.com/508-dev/ratamatap/issues",
-        "lastUpdated": 1795174543000,
+        "lastUpdated": 1797345079000,
         "license": "GPL-3.0-only",
         "sourceCode": "https://github.com/508-dev/ratamatap",
         "webSite": "https://508.dev",
@@ -87,6 +87,44 @@
         "preferredSigner": "bedb25359d045e86e61a7901a0d2716df6447ebf1ebdcb1fac565fbb7c8f4c7c"
       },
       "versions": {
+        "4e8b30ff9244112917fd187e7d8f5b1414b72f0b543d69a445fa59e0b515e303": {
+          "added": 1797345079000,
+          "file": {
+            "name": "/ratamatap-0.2.0.apk",
+            "sha256": "4e8b30ff9244112917fd187e7d8f5b1414b72f0b543d69a445fa59e0b515e303",
+            "size": 2384474
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a",
+              "armeabi-v7a",
+              "x86",
+              "x86_64"
+            ],
+            "versionName": "0.2.0",
+            "versionCode": 2000,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "bedb25359d045e86e61a7901a0d2716df6447ebf1ebdcb1fac565fbb7c8f4c7c"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.RECORD_AUDIO"
+              },
+              {
+                "name": "dev.co508.ratamatap.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          },
+          "whatsNew": {
+            "en-US": "Features:\n\n- hit matching and per-note feedback in both views, closes #30\n- mic capture and onset detection on the shared clock\n- real pad fixtures and an onset detector tuned on them, closes #28\n- run summary and scores in the practice log (Room v2), closes #31\n- speaker loopback and tap-along calibration per output route, closes #29\n- speaker mode for scored runs on the phone speaker, closes #32\n\nBug Fixes:\n\n- put sampled snare attacks on the beat (Closes #83)\n"
+          }
+        },
         "36a5ad052567a8c36b557470fcf135daa54356dbd662401cfb61edcfa7a76840": {
           "added": 1795174543000,
           "file": {
@@ -117,9 +155,6 @@
                 "name": "dev.co508.ratamatap.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
               }
             ]
-          },
-          "whatsNew": {
-            "en-US": "Features:\n\n- add a release signing setup script\n- add diddle and flam rudiment lessons, closes #21\n- add drag and timing lessons, closes #22\n- add library navigation and persistent favorites, closes #15\n- add roll rudiment lessons, closes #20\n- add settings defaults and offline licenses, closes #18\n- AudioEngine with a sample-exact Kotlin AudioTrack mixer, closes #6\n- **audio:** use sampled snare dynamics and buzz rolls\n- complete practice screen and persist lesson settings, closes #16\n- expand "
           }
         }
       }
