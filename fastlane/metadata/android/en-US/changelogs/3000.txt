@@ -1,0 +1,8 @@
+Features:
+
+- expand About with 508.dev, links and monetization plans
+
+Bug Fixes:
+
+- keep the practice screen still when the headphones note appears
+- use outlined buttons instead of text buttons
