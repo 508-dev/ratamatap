@@ -14,8 +14,8 @@ a phone, and how real pad recordings become test fixtures. The design is in
    allocate.
 2. **Onsets** (`hits/OnsetDetector`): high-pass at 2 kHz, then a rise gate
    over an adaptive noise floor finds each hit. A constant-fraction rule then
-   times it to a fraction of a millisecond, and onsets far quieter than the
-   playing are dropped.
+   times it to a fraction of a millisecond. Onsets with no body (no rise at
+   300–1500 Hz) and onsets far quieter than the playing are dropped.
 3. **Capture clock** (`hits/InputClock`): `AudioRecord.getTimestamp` maps
    capture frames to `System.nanoTime`, smoothed. Read-time estimates are the
    fallback.
@@ -40,7 +40,8 @@ continuous functions of time, so each true onset is exact even between two
 samples. They include:
 
 - pad hits: inharmonic 0.4–9 kHz partials with random phases, short attacks
-  and fast decays
+  and fast decays. These are brighter than a real pad, which is mostly
+  50–500 Hz; the real takes below are the check on that.
 - a ringing snare, whose high partials die faster
 - white noise, low rumble, swelling noise and wall reflections
 - tonal "whine" bursts like the ones described below
@@ -154,11 +155,35 @@ logs the totals every 3 s and at the end. With the speaker up, the phone
 scores its own snare: on the ASUS, 113 of 117 notes matched, nearly all green
 at a steady +9 ms.
 
-## Recording pad fixtures (maintainer)
+## Pad fixtures (real recordings)
 
-The detector is tuned on synthetic hits. Real recordings decide whether the
-2 kHz band, the 6 dB rise and the 30 dB gate are right. Recordings are made
-on a debug build, in the room where you practice:
+`app/src/test/resources/hits/pad-2026-12-15-sony/` holds seven takes the
+maintainer recorded on a practice pad with the Sony (CC0), with reference
+onsets made offline. Its `README.md` documents the method and every judgement
+call. `PadTakesTest` runs the detector on them and pins, per take, the strokes
+found, the false positives and the timing.
+
+| Take | Strokes | Found before (#28) | Found now | False positives now | Timing mean / SD |
+| --- | --- | --- | --- | --- | --- |
+| singles-80 | 41 | 32 | 40 | 0 | +0.06 / 0.03 ms |
+| dynamics-100 | 44 | 26 | 41 | 0 | +0.10 / 0.26 ms |
+| accents-ghosts-100 | 85 | 59 | 83 | 0 | +0.07 / 0.06 ms |
+| 32nds-150 | 136 | 78 | 132 | 1 (was 1) | +0.02 / 0.12 ms |
+| flams-90 | 26 | 19 | 24 | 0 (was 1) | +0.16 / 0.53 ms |
+| drags-90 | 63 | 52 | 58 | 0 | +0.07 / 0.11 ms |
+| room-30s (20 s) | 0 | — | — | 0 (was 2) | — |
+| **Total** | **395** | **266 (67%)** | **378 (96%)** | **1 (was 4)** | |
+
+"Before" is the detector as #28 shipped it; it matches what the phone logged
+live, take by take. Why it changed is in DECISIONS.md, "Pad Recordings
+Retuned The Detector". To compare a detector change against these numbers,
+run `./gradlew testDebugUnitTest --tests '*PadTakesTest*' -i`, which prints
+each take's score with its missed and false onsets.
+
+## Recording more pad fixtures (maintainer)
+
+More takes, from another phone, pad, snare or room, are welcome. Recordings
+are made on a debug build, in the room where you practice:
 
 1. Install a debug build: `./gradlew installDebug`.
 2. Open **Ratamatap timing**, scroll to **Microphone (M5)** and tap
@@ -173,7 +198,7 @@ on a debug build, in the room where you practice:
    Each take has a WAV file (raw mic, 16-bit) and a CSV file. The CSV holds the
    onsets as detected on the phone, plus the device, source, route and tempo.
 
-The takes to record, about 15 s each:
+The first set, about 15 s each:
 
 | Label | What to play |
 | --- | --- |
@@ -185,8 +210,6 @@ The takes to record, about 15 s each:
 | `drags-90` | Drags at 90 BPM |
 | `room-30s` | 30 s without playing: the room's own noise (talking is fine) |
 
-Fixtures are committed under `app/src/test/resources/hits/` as the
-maintainer's own recordings, licensed CC0. Their tests check counts, the
-lack of false hits in `room-30s`, and timing consistency. Real playing has
-no exact ground truth, so timing is judged against hand-marked onsets in a
-few takes.
+Fixtures are committed under `app/src/test/resources/hits/<set>/` as the
+maintainer's own recordings, licensed CC0, with reference onsets made as that
+set's `README.md` describes.

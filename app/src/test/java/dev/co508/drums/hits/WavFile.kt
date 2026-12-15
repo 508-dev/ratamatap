@@ -56,3 +56,34 @@ class WavFile(
         ) = String(ByteArray(4) { bytes.get(at + it) }, Charsets.US_ASCII)
     }
 }
+
+/**
+ * Doubles the sample rate with a linear-phase windowed-sinc interpolator
+ * (Blackman window, 32 taps a side; flat to about 10 kHz at 24 kHz in, then
+ * down by 80 dB by 12 kHz). The pad fixtures are stored at 24 kHz to keep the
+ * repository light and played to the detector at the device's 48 kHz.
+ */
+fun upsample2x(samples: FloatArray): FloatArray {
+    val half = 32
+    val kernel =
+        DoubleArray(2 * half) { k ->
+            // Taps for the in-between output sample, at offsets k − half + 0.5 input samples.
+            val x = k - half + 0.5
+            val sinc = kotlin.math.sin(Math.PI * x) / (Math.PI * x)
+            val n = (k + 0.5) / (2 * half)
+            val window = 0.42 - 0.5 * kotlin.math.cos(2 * Math.PI * n) + 0.08 * kotlin.math.cos(4 * Math.PI * n)
+            sinc * window
+        }
+    val norm = kernel.sum()
+    val out = FloatArray(samples.size * 2)
+    for (i in samples.indices) {
+        out[2 * i] = samples[i]
+        var acc = 0.0
+        for (k in kernel.indices) {
+            val j = i + k - half + 1
+            if (j in samples.indices) acc += kernel[k] * samples[j]
+        }
+        out[2 * i + 1] = (acc / norm).toFloat()
+    }
+    return out
+}

@@ -1,0 +1,6 @@
+# Reference onsets for room-30s.wav (README.md). time_ms from the start of the take.
+# No click, no playing; first 20 s of the 30 s take. 5237, 5305, 5354 ms: three transients of a clatter in the room (real sounds, not strokes): don't care; its noisy tail (to ~5.6 s) is not. 2090 ms: faint, don't care.
+2090.125,dontcare
+5237.104,dontcare
+5304.625,dontcare
+5353.646,dontcare
