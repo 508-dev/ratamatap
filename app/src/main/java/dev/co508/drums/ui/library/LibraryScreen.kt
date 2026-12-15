@@ -230,6 +230,7 @@ private fun NavigationRow(
     OutlinedButton(
         onClick = onOpen,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
             Text(title, style = MaterialTheme.typography.titleMedium)
@@ -253,7 +254,7 @@ private fun LessonRow(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedButton(onClick = onOpen, modifier = Modifier.weight(1f)) {
+        OutlinedButton(onClick = onOpen, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.medium) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
                 Text(lesson.manifest.title, style = MaterialTheme.typography.titleMedium)
                 val last = if (!preferencesReady) "…" else lastTempo?.let { "$it BPM" } ?: "—"

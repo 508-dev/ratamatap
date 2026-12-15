@@ -22,6 +22,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -71,6 +73,7 @@ import dev.co508.drums.settings.preferenceKey
 import dev.co508.drums.ui.falling.FallingNotesLayout
 import dev.co508.drums.ui.falling.FallingNotesView
 import dev.co508.drums.ui.history.scoreLines
+import dev.co508.drums.ui.library.LibraryIcons
 import dev.co508.drums.ui.settings.thisPhone
 import dev.co508.drums.ui.sheet.SheetView
 import java.io.IOException
@@ -110,7 +113,7 @@ fun PracticeScreen(
     val loaded = initial
     if (loaded == null) {
         Column {
-            OutlinedButton(onClick = onBack) { Text("Back") }
+            IconButton(onClick = onBack) { Icon(LibraryIcons.Back, contentDescription = "Back") }
             Text(if (loadError) "Couldn't load practice settings." else "Loading practice settings…")
             if (loadError) Button(onClick = { retry++ }) { Text("Retry") }
         }
@@ -468,7 +471,7 @@ internal fun PracticeContent(
     }
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = onBack) { Text("Back") }
+            IconButton(onClick = onBack) { Icon(LibraryIcons.Back, contentDescription = "Back") }
             Text(lesson.manifest.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         }
         Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
