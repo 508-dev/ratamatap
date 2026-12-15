@@ -1,0 +1,32 @@
+# Reference onsets for flams-90.wav (README.md). time_ms from the start of the take.
+# 8 flams on quarters at 90 BPM, grace 41-61 ms before main; then 8 "flat" flams. Two of those (8072, 12709 ms) show a second attack ~9 ms later: don't care. 10470 ms: a rattle, not a stroke: don't care. 14866/14903 ms: a soft final flam. 15145 ms: a stroke running into handling noise as the take ends: don't care.
+2703.833,onset
+2759.917,onset
+3323.062,onset
+3364.000,onset
+4004.500,onset
+4058.521,onset
+4649.312,onset
+4706.396,onset
+5359.271,onset
+5407.312,onset
+5997.396,onset
+6058.896,onset
+6687.708,onset
+6734.167,onset
+7363.958,onset
+7414.333,onset
+8072.375,onset
+8081.400,dontcare
+8693.125,onset
+9368.562,onset
+10041.479,onset
+10469.917,dontcare
+10707.062,onset
+11367.125,onset
+12038.979,onset
+12709.396,onset
+12718.200,dontcare
+14865.938,onset
+14902.646,onset
+15145.458,dontcare
