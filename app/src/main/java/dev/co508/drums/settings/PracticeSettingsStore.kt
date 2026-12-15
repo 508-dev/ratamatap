@@ -23,6 +23,8 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 
+internal const val SETTINGS_WRITE_ERROR = "Couldn't save settings. Your next change will try again."
+
 /** One application-owned store. Accepted edits survive leaving the screen immediately. */
 class PracticeSettingsStore(
     context: Context,
@@ -70,7 +72,7 @@ class PracticeSettingsStore(
                     }
                 } catch (error: IOException) {
                     if (operation is Operation.Read) operation.result.completeExceptionally(error)
-                    failure.value = "Couldn't save settings. Your next change will try again."
+                    failure.value = SETTINGS_WRITE_ERROR
                 }
             }
         }

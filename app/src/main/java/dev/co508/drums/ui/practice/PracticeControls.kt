@@ -40,20 +40,14 @@ internal fun PracticeControls(
     scoring: Boolean = false,
     onScoring: ((Boolean) -> Unit)? = null,
     scoringNote: String? = null,
-    runSummary: List<String>? = null,
+    speakerNoteShown: Boolean = false,
 ) {
     val tempo = if (playing) heardTempo else settings.tempo
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Button(onClick = onPlayStop) { Text(if (playing) "Stop" else "Play") }
         Text("$tempo BPM", style = MaterialTheme.typography.titleMedium)
     }
-    if (onScoring != null) {
-        Toggle("Score my playing", scoring, !playing, onScoring)
-        scoringNote?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-    }
-    runSummary?.let { RunSummaryCard(it) }
     Text(beatLabel, style = MaterialTheme.typography.bodySmall)
-    message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for (step in listOf(-5, -1, 1, 5)) {
             OutlinedButton(onClick = { onTempo((tempo + step).coerceIn(30, 300)) }, modifier = Modifier.weight(1f)) {
@@ -67,18 +61,32 @@ internal fun PracticeControls(
         valueRange = 30f..300f,
         modifier = Modifier.semantics { contentDescription = "Tempo" },
     )
+    ReservedPracticeText(
+        message,
+        PLAYBACK_NOTICES,
+        MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+    )
+    if (onScoring != null) {
+        Toggle("Score my playing", scoring, !playing, onScoring)
+        ReservedPracticeText(
+            if (speakerNoteShown) SPEAKER_NOTE else null,
+            listOf(SPEAKER_NOTE),
+            MaterialTheme.typography.bodySmall,
+        )
+        ReservedPracticeText(scoringNote, SCORING_NOTICES, MaterialTheme.typography.bodySmall)
+    }
     var expanded by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(
         onClick = { expanded = !expanded },
     ) { Text(if (expanded) "Hide practice options" else "Practice options") }
     if (!expanded) return
     Text("Hands are panned slightly left and right.", style = MaterialTheme.typography.bodySmall)
-    if (playing) {
-        Text(
-            "Stop to change count-in, loop, lead hand or trainer setup.",
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
+    ReservedPracticeText(
+        if (playing) STOP_TO_CHANGE_NOTE else null,
+        listOf(STOP_TO_CHANGE_NOTE),
+        MaterialTheme.typography.bodySmall,
+    )
     Toggle("Count-in", settings.countIn, !playing) { onChange(settings.copy(countIn = it)) }
     Toggle("Loop", settings.loop, !playing) { onChange(settings.copy(loop = it)) }
     Toggle("Lead with left", settings.leadWithLeft, !playing) { onChange(settings.copy(leadWithLeft = it)) }
@@ -97,7 +105,11 @@ internal fun PracticeControls(
         onVolume = { onChange(settings.copy(snareVolume = it)) },
     )
     Toggle("Speed trainer", settings.trainer, !playing && settings.loop) { onChange(settings.copy(trainer = it)) }
-    if (!settings.loop) Text("Turn on Loop to use the speed trainer.", style = MaterialTheme.typography.bodySmall)
+    ReservedPracticeText(
+        if (!settings.loop) LOOP_TRAINER_NOTE else null,
+        listOf(LOOP_TRAINER_NOTE),
+        MaterialTheme.typography.bodySmall,
+    )
     if (settings.trainer) {
         NumberSetting("Start BPM", settings.trainerStart, 30..300, !playing) {
             onChange(settings.copy(trainerStart = it, trainerTarget = maxOf(it, settings.trainerTarget)))
