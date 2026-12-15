@@ -181,6 +181,23 @@ reserve filled `Button` for a screen or dialog's single primary action. Real URL
 links may instead be underlined. `scripts/lint.sh` rejects `TextButton` calls in
 the shipped source so the link-like style does not creep back in.
 
+### Practice Messages Never Move Controls
+
+Output routing and scoring results arrive asynchronously. A note appearing
+must not move a button or slider under a finger. Practice messages reserve
+their space by laying out invisible copies of every possible message at the
+current width and font size, with alpha zero and empty semantics. There are no
+fixed dp heights or truncated warnings. The headphones recommendation has its
+own slot, separate from calibration/microphone warnings; interruption/settings
+errors, progress, and the stop-to-edit/loop-trainer hints also reserve space.
+The uncalibrated warning says "This output" rather than including an arbitrarily
+long device name, so its complete text can be measured before the route arrives.
+
+Play and tempo controls precede notices. The asynchronous last-run summary sits
+after all controls and tips rather than displacing them. Route detection still
+uses the actual audio track, with already-known stats used on first composition:
+AudioManager's available-device list is not proof of the selected media route.
+
 ### Content: The 40 Standard Rudiments, In Our Own Words
 
 The built-in content is the 40 standard rudiments (the PAS International Drum

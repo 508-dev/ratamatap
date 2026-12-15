@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -135,13 +136,13 @@ fun PracticeScreen(
     var explainMic by remember { mutableStateOf(false) }
     var scoringNote by remember { mutableStateOf<String?>(null) }
     var scoredRun by remember { mutableStateOf(false) }
-    var onSpeaker by remember { mutableStateOf(false) }
+    var onSpeaker by remember(session) { mutableStateOf(SpeakerMode.appliesTo(session.engine.stats().outputRoute)) }
     var lastScore by remember(lesson.preferenceKey) { mutableStateOf<SessionScore?>(null) }
     val micPermission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             scoringOn = granted
             store.saveScoring(granted)
-            scoringNote = if (granted) null else "Scoring needs the microphone. Practice works without it."
+            scoringNote = if (granted) null else MIC_PERMISSION_NOTE
         }
     val writeError by store.writeError.collectAsState()
     val timeline = remember(lesson, settings.leadWithLeft) { Expansion.expand(lesson.notation, settings.leadWithLeft) }
@@ -221,10 +222,9 @@ fun PracticeScreen(
         session.onInterrupted = { reason ->
             message =
                 when (reason) {
-                    PlaybackSession.StopReason.HEADPHONES_UNPLUGGED -> "Playback stopped: headphones disconnected."
-                    PlaybackSession.StopReason.ENGINE_ERROR ->
-                        "Playback stopped: audio recovery failed. Press Play to try again."
-                    else -> "Playback stopped: a call or another player took audio focus."
+                    PlaybackSession.StopReason.HEADPHONES_UNPLUGGED -> UNPLUGGED_MESSAGE
+                    PlaybackSession.StopReason.ENGINE_ERROR -> RECOVERY_MESSAGE
+                    else -> FOCUS_MESSAGE
                 }
         }
         onDispose { session.onInterrupted = null }
@@ -309,7 +309,7 @@ fun PracticeScreen(
                     ) {
                         null
                     } else {
-                        "Playback isn't available right now (a call in progress?)"
+                        PLAY_UNAVAILABLE_MESSAGE
                     }
                 runSettings = playSettings
                 scoredRun = false
@@ -342,9 +342,8 @@ fun PracticeScreen(
                     }
                     scoringNote =
                         when {
-                            !scoredRun -> "Couldn't open the microphone; this run isn't scored."
-                            calibration == null ->
-                                "${route?.label ?: "This output"} isn't calibrated: Settings → Calibrate hit timing."
+                            !scoredRun -> MIC_UNAVAILABLE_NOTE
+                            calibration == null -> UNCALIBRATED_NOTE
                             else -> null
                         }
                 }
@@ -366,10 +365,8 @@ fun PracticeScreen(
                     }
                 }
             },
-        scoringNote =
-            listOfNotNull(scoringNote, if (scoringOn && onSpeaker) SPEAKER_NOTE else null)
-                .joinToString("\n")
-                .ifEmpty { null },
+        scoringNote = scoringNote,
+        speakerNoteShown = scoringOn && onSpeaker,
         marks = { if (scoringOn || scoredRun) scoring?.snapshot else null },
         runSummary = if (playing) null else lastScore?.let { scoreLines(it) },
         onBack = {
@@ -409,6 +406,7 @@ internal fun PracticeContent(
     scoring: Boolean = false,
     onScoring: ((Boolean) -> Unit)? = null,
     scoringNote: String? = null,
+    speakerNoteShown: Boolean = false,
     marks: () -> ScoringSnapshot? = { null },
     runSummary: List<String>? = null,
 ) {
@@ -459,7 +457,7 @@ internal fun PracticeContent(
             scoring,
             onScoring,
             scoringNote,
-            runSummary,
+            speakerNoteShown,
         )
         OutlinedButton(onClick = { tipsExpanded = !tipsExpanded }) {
             Text(if (tipsExpanded) "Hide description and tips" else "Description and tips")
@@ -468,6 +466,8 @@ internal fun PracticeContent(
             Text(lesson.manifest.description)
             lesson.manifest.tips.forEach { Text("• $it", Modifier.padding(top = 8.dp)) }
         }
+        // Scores arrive asynchronously after Stop. Keep them after every interactive control.
+        runSummary?.let { RunSummaryCard(it) }
     }
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -479,15 +479,24 @@ internal fun PracticeContent(
                 FilterChip(selected = practiceView == option, onClick = { onView(option) }, label = { Text(label) })
             }
         }
-        progress?.let {
+        run {
             val colors = MaterialTheme.colorScheme
-            Text(
-                "$heardTempo BPM · $it",
+            ReservedPracticeText(
+                progress?.let { "$heardTempo BPM · $it" },
+                // Longest trainer/count forms, including a Long-sized loop counter. Measure, don't pin dp.
+                listOf(
+                    "300 BPM · Loop 100/100, next +50 → 300 BPM",
+                    "300 BPM · Loop 9223372036854775807 · at target (300 BPM)",
+                ),
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .background(
-                            if (tempoStepped) colors.tertiaryContainer else colors.surfaceContainer,
+                            when {
+                                progress == null -> Color.Transparent
+                                tempoStepped -> colors.tertiaryContainer
+                                else -> colors.surfaceContainer
+                            },
                         ).padding(horizontal = 12.dp, vertical = 6.dp),
                 color = if (tempoStepped) colors.onTertiaryContainer else colors.onSurface,
                 style = MaterialTheme.typography.labelLarge,
